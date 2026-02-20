@@ -5,59 +5,50 @@ from datetime import datetime
 
 Base = declarative_base()
 
-
 class User(Base):
     __tablename__ = "users"
-    
     id = Column(Integer, primary_key=True)
     username = Column(String(50), unique=True, nullable=False)
     email = Column(String(100), unique=True, nullable=False)
     password = Column(String(255), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     is_active = Column(Boolean, default=True)
-    
-    posts = relationship("Post", back_populates="author")
-    
-    def __repr__(self):
-        return f"<User(id={self.id}, username='{self.username}', email='{self.email}')>"
+    projects = relationship("Project", back_populates="owner")
+    tasks = relationship("Task", back_populates="assignee")
 
-
-class Post(Base):
-    __tablename__ = "posts"
-    
-    id = Column(Integer, primary_key=True)
-    title = Column(String(200), nullable=False)
-    content = Column(String, nullable=False)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
-    author = relationship("User", back_populates="posts")
-    
-    def __repr__(self):
-        return f"<Post(id={self.id}, title='{self.title}', user_id={self.user_id})>"
-
-
-class Category(Base):
-    __tablename__ = "categories"
-    
+class Project(Base):
+    __tablename__ = "projects"
     id = Column(Integer, primary_key=True)
     name = Column(String(100), unique=True, nullable=False)
     description = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
-    
-    def __repr__(self):
-        return f"<Category(id={self.id}, name='{self.name}')>"
+    owner_id = Column(Integer, ForeignKey("users.id"))
+    owner = relationship("User", back_populates="projects")
+    tasks = relationship("Task", back_populates="project")
 
-
-class Student(Base):
-    __tablename__ = "students"
-    
+class Task(Base):
+    __tablename__ = "tasks"
     id = Column(Integer, primary_key=True)
-    name = Column(String(100), nullable=False)
-    age = Column(Integer, nullable=False)
-    grade = Column(Float, nullable=False)
+    title = Column(String(200), nullable=False)
+    description = Column(String, nullable=False)
+    priority = Column(Integer, nullable=False)
+    status = Column(String(20), nullable=False)
+    due_date = Column(DateTime, nullable=True)
+    estimated_minutes = Column(Integer, nullable=True)
+    estimated_hours = Column(Float, nullable=True)  # New field for estimated hours
+    project_id = Column(Integer, ForeignKey("projects.id"))
+    assignee_id = Column(Integer, ForeignKey("users.id"))
     created_at = Column(DateTime, default=datetime.utcnow)
-    
-    def __repr__(self):
-        return f"<Student(id={self.id}, name='{self.name}', grade={self.grade})>"
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    project = relationship("Project", back_populates="tasks")
+    assignee = relationship("User", back_populates="tasks")
+    time_logs = relationship("TimeLog", back_populates="task")
+
+class TimeLog(Base):
+    __tablename__ = "time_logs"
+    id = Column(Integer, primary_key=True)
+    task_id = Column(Integer, ForeignKey("tasks.id"))
+    start_time = Column(DateTime, nullable=False)
+    end_time = Column(DateTime, nullable=True)
+    duration_minutes = Column(Integer, nullable=True)
+    task = relationship("Task", back_populates="time_logs")
