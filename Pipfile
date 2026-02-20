@@ -5,8 +5,9 @@ name = "pypi"
 
 [packages]
 ipdb = "*"
-sqlalchemy = "*"
 alembic = "*"
+sqlalchemy = "*"
+argparse = "*"
 
 [dev-packages]
 

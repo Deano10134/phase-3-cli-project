@@ -44,6 +44,11 @@ class Task(Base):
     assignee = relationship("User", back_populates="tasks")
     time_logs = relationship("TimeLog", back_populates="task")
 
+    @property
+    def is_overdue(self):
+        from datetime import datetime
+        return self.due_date is not None and self.due_date < datetime.utcnow() and self.status != "DONE"
+
 class TimeLog(Base):
     __tablename__ = "time_logs"
     id = Column(Integer, primary_key=True)

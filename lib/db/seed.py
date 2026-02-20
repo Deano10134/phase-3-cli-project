@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from models import Base, User, Project, Task, TimeLog  # Import your models
+from models import Base, User, Project, Task, TimeLog
 from datetime import datetime, timedelta
 
 # Database setup
